@@ -1,0 +1,3073 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="MonBudget">
+    <title>MonBudget Cycle — Gestionnaire de Comptes & Pointage</title>
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef2ff;
+            --emerald: #059669;
+            --emerald-soft: #ecfdf5;
+            --rose: #e11d48;
+            --rose-soft: #fff1f2;
+            --teal: #0d9488;
+            --teal-soft: #f0fdfa;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --radius: 14px;
+            --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.45;
+        }
+
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .header-inner {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 800;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .brand p {
+            margin: 0;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        select, input[type="text"], input[type="number"], input[type="date"] {
+            font: inherit;
+            font-size: 13px;
+            padding: 8px 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        select:focus, input:focus {
+            outline: 2px solid var(--primary-soft);
+            border-color: var(--primary);
+        }
+
+        button {
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 13px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        button:hover:not(:disabled) { background: var(--surface-2); }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
+        button.btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+        button.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+        button.btn-teal {
+            background: var(--teal);
+            border-color: var(--teal);
+            color: #fff;
+        }
+        button.btn-teal:hover:not(:disabled) { background: #0f766e; }
+        button.btn-soft-indigo {
+            background: var(--primary-soft);
+            border-color: #c7d2fe;
+            color: var(--primary);
+        }
+        button.btn-soft-indigo:hover:not(:disabled) { background: #e0e7ff; }
+        button.btn-danger {
+            background: var(--rose-soft);
+            border-color: #fecdd3;
+            color: var(--rose);
+        }
+        button.btn-danger:hover:not(:disabled) { background: #ffe4e6; }
+        button.btn-danger-solid {
+            background: var(--rose);
+            border-color: var(--rose);
+            color: #fff;
+        }
+        button.btn-danger-solid:hover:not(:disabled) { background: #be123c; }
+        button.btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+
+        .cycle-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .cycle-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cycle-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cycle-sub {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .grid-2-analytics {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .grid-2-analytics { grid-template-columns: 1fr; }
+        }
+
+        .kpi {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kpi-value {
+            font-size: 24px;
+            font-weight: 800;
+            margin-top: 8px;
+        }
+
+        .kpi-hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* Mise en avant héroïque du Solde Final Standard */
+        .kpi.kpi-closing-hero {
+            background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #4f46e5 100%);
+            border: 2px solid #4338ca;
+            color: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi.kpi-closing-hero.negative-hero {
+            background: linear-gradient(135deg, #4c0519 0%, #9f1239 55%, #e11d48 100%);
+            border-color: #be123c;
+            box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.35);
+        }
+
+        .kpi.kpi-closing-hero .kpi-label {
+            color: #c7d2fe;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+        }
+
+        .kpi.kpi-closing-hero.negative-hero .kpi-label {
+            color: #fecdd3;
+        }
+
+        .kpi.kpi-closing-hero .kpi-value {
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin-top: 6px;
+            text-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+        }
+
+        .kpi.kpi-closing-hero .kpi-hint {
+            color: #e0e7ff;
+            font-weight: 500;
+        }
+
+        .kpi.kpi-closing-hero.negative-hero .kpi-hint {
+            color: #ffe4e6;
+        }
+
+        .closing-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Rappel du Solde Final dans la barre de cycle */
+        .cycle-closing-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: var(--primary-soft);
+            border: 1.5px solid #a5b4fc;
+        }
+
+        .cycle-closing-pill.negative {
+            background: var(--rose-soft);
+            border-color: #fda4af;
+        }
+
+        .cycle-closing-pill span {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary);
+        }
+
+        .cycle-closing-pill.negative span {
+            color: var(--rose);
+        }
+
+        .cycle-closing-pill strong {
+            font-size: 19px;
+            font-weight: 900;
+            color: #1e1b4b;
+        }
+
+        .cycle-closing-pill.negative strong {
+            color: #881337;
+        }
+
+        .pos { color: var(--emerald); }
+        .neg { color: var(--rose); }
+        .teal { color: var(--teal); }
+        .indigo { color: var(--primary); }
+
+        .recon-box {
+            background: var(--teal-soft);
+            border: 1px solid #99f6e4;
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .recon-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .recon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .recon-stat {
+            background: #ffffff;
+            border: 1px solid #ccfbf1;
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .recon-stat span {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .recon-stat strong {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .accounts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .acc-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            background: var(--surface-2);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .acc-card:hover {
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+
+        .acc-card.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .acc-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .acc-balances {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .acc-balances strong {
+            display: block;
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        /* Graphique catégories */
+        .cat-chart-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .donut-box {
+            position: relative;
+            width: 152px;
+            height: 152px;
+            flex-shrink: 0;
+            margin: 0 auto;
+        }
+
+        .donut-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .donut-center span {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .donut-center strong {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .cat-bars {
+            flex: 1;
+            min-width: 210px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .cat-bar-row {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            cursor: pointer;
+            padding: 3px 5px;
+            border-radius: 8px;
+            transition: background 0.15s ease;
+        }
+
+        .cat-bar-row:hover {
+            background: var(--surface-2);
+        }
+
+        .cat-bar-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+
+        .cat-bar-track {
+            height: 7px;
+            background: var(--surface-2);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .cat-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--muted);
+            letter-spacing: 0.03em;
+        }
+
+        tr.reconciled-row {
+            background-color: rgba(240, 253, 250, 0.55);
+        }
+
+        tr.recurring-row {
+            border-left: 3px solid var(--primary);
+        }
+
+        .right { text-align: right; }
+        .center { text-align: center; }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .cat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .transfer-tag {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--teal-soft);
+            color: var(--teal);
+            border: 1px solid #99f6e4;
+            margin-left: 6px;
+        }
+
+        .recurring-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #c7d2fe;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .version-badge {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: var(--amber-soft);
+            color: var(--amber);
+            border: 1px solid #fde68a;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal {
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            width: 100%;
+            max-width: 540px;
+            padding: 20px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h3 { margin: 0 0 14px; font-size: 17px; }
+        .form-row { margin-bottom: 12px; }
+        .form-row label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+        .form-row input, .form-row select { width: 100%; }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+        .list-item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface-2);
+            margin-bottom: 8px;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+            animation: slideIn 0.2s ease;
+        }
+
+        .toast.success { background: var(--emerald); }
+        .toast.error { background: var(--rose); }
+
+        .sync-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 220px;
+            padding: 6px 9px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex: 0 0 auto; }
+        .sync-pill.online .sync-dot { background: var(--emerald); }
+        .sync-pill.busy .sync-dot { background: var(--amber); }
+        .sync-pill.error .sync-dot { background: var(--rose); }
+        .auth-help { font-size: 12px; color: var(--muted); line-height: 1.5; }
+        .auth-message { min-height: 20px; font-size: 12px; font-weight: 700; color: var(--muted); }
+        .auth-message.error { color: var(--rose); }
+        .auth-message.success { color: var(--emerald); }
+        input[type="email"], input[type="password"] {
+            font: inherit; font-size: 13px; padding: 8px 11px; border-radius: 10px;
+            border: 1px solid var(--border); background: var(--surface); color: var(--text);
+        }
+        body.app-locked > header, body.app-locked > main { filter: blur(3px); pointer-events: none; user-select: none; }
+        @media (max-width: 640px) {
+            .header-inner { align-items: flex-start; }
+            .toolbar { width: 100%; }
+            .toolbar > button, .toolbar > select { flex: 1 1 auto; }
+            .sync-pill { max-width: 100%; }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-badge">€</div>
+                <div>
+                    <h1>MonBudget Cycle</h1>
+                    <p>Solde initial toujours inclus dans le solde pointé</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <select id="accountSelect" onchange="onAccountFilterChange(this.value)" aria-label="Filtre compte">
+                    <option value="all">Tous les comptes</option>
+                </select>
+                <button type="button" class="btn-primary" onclick="openTxModal()">+ Opération</button>
+                <button type="button" class="btn-soft-indigo" onclick="openTransferModal()">⇄ Virement</button>
+                <button type="button" onclick="openRecurringModal()">↻ Récurrences</button>
+                <button type="button" onclick="openAccountModal()">Comptes</button>
+                <button type="button" onclick="openBackupModal()">Sauvegarde</button>
+                <span class="sync-pill" id="syncPill" title="État de la synchronisation Supabase">
+                    <span class="sync-dot"></span><span id="syncText">Initialisation…</span>
+                </span>
+                <button type="button" class="btn-sm" id="syncNowBtn" onclick="syncNow()" title="Récupérer les données du cloud">Synchroniser</button>
+                <button type="button" class="btn-sm" onclick="openConfigPanel()" title="Configurer Supabase">Configuration</button>
+                <button type="button" class="btn-sm" id="signOutBtn" onclick="signOut()" title="Se déconnecter">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Navigation des périodes -->
+        <section class="card cycle-bar">
+            <div class="cycle-nav">
+                <button type="button" onclick="changePeriod(-1)" id="prevPeriodBtn" title="Cycle précédent">◀</button>
+                <div>
+                    <h2 class="cycle-title">
+                        <span id="periodTitle">Cycle Décembre 2026</span>
+                        <button type="button" class="btn-sm" onclick="openEditPeriodModal()" title="Renommer ou supprimer ce cycle">✎</button>
+                    </h2>
+                    <div class="cycle-sub" id="periodMeta">Période 1 / 1</div>
+                </div>
+                <button type="button" onclick="changePeriod(1)" id="nextPeriodBtn" title="Cycle suivant">▶</button>
+            </div>
+            <div class="toolbar" style="gap:12px;">
+                <div class="cycle-closing-pill" id="cycleClosingBanner" title="Solde final prévisionnel reporté au cycle suivant">
+                    <span>Solde final :</span>
+                    <strong id="cycleClosingBannerVal">0,00 €</strong>
+                </div>
+                <button type="button" class="btn-sm" onclick="injectRecurringToActivePeriod()" title="Appliquer les opérations récurrentes configurées à ce cycle">↻ Injecter récurrences</button>
+                <button type="button" class="btn-teal" onclick="openNewPeriodModal()">+ Ouvrir période suivante</button>
+            </div>
+        </section>
+
+        <!-- Soldes standards (une seule ligne de 4 cartes KPI) -->
+        <section class="grid-4">
+            <div class="kpi">
+                <div class="kpi-label">
+                    <span>Solde Initial Standard</span>
+                    <button type="button" class="btn-sm" onclick="openAccountModal()">Modifier</button>
+                </div>
+                <div class="kpi-value" id="kpiOpening">0,00 €</div>
+                <div class="kpi-hint" id="kpiOpeningHint">Solde de départ des comptes</div>
+            </div>
+
+            <div class="kpi">
+                <div class="kpi-label"><span>Revenus du cycle</span></div>
+                <div class="kpi-value pos" id="kpiIncome">+0,00 €</div>
+                <div class="kpi-hint">Entrées enregistrées</div>
+            </div>
+
+            <div class="kpi">
+                <div class="kpi-label"><span>Dépenses du cycle</span></div>
+                <div class="kpi-value neg" id="kpiExpense">-0,00 €</div>
+                <div class="kpi-hint">Sorties enregistrées</div>
+            </div>
+
+            <div class="kpi kpi-closing-hero" id="kpiClosingCard">
+                <div class="kpi-label">
+                    <span>Solde Final Standard</span>
+                    <span class="closing-status-pill" id="kpiClosingBadge">✓ Excédent</span>
+                </div>
+                <div class="kpi-value" id="kpiClosing">0,00 €</div>
+                <div class="kpi-hint" id="kpiClosingHint">Solde reporté sur le cycle suivant</div>
+            </div>
+        </section>
+
+        <!-- Bloc de pointage bancaire (inclut toujours le solde initial) -->
+        <section class="recon-box">
+            <div class="recon-header">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <strong style="font-size:15px; color:#115e59;">Pointage bancaire</strong>
+                    <span class="pill" id="reconCountBadge">0 / 0 pointées</span>
+                </div>
+                <div class="toolbar">
+                    <button type="button" class="btn-sm" onclick="setAllReconciled(true)">Tout pointer</button>
+                    <button type="button" class="btn-sm" onclick="setAllReconciled(false)">Tout dépointer</button>
+                </div>
+            </div>
+
+            <div class="recon-grid">
+                <div class="recon-stat">
+                    <span>Solde initial inclus</span>
+                    <strong id="reconOpening">0,00 €</strong>
+                </div>
+                <div class="recon-stat">
+                    <span>Mouvement pointé du cycle</span>
+                    <strong id="reconCycleNet">+0,00 €</strong>
+                </div>
+                <div class="recon-stat">
+                    <span>Solde Pointé Banque</span>
+                    <strong class="teal" id="reconTotal">0,00 €</strong>
+                </div>
+                <div class="recon-stat">
+                    <span>Écart non pointé</span>
+                    <strong id="reconUnreconciledDiff">0,00 €</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comptes & Répartition par catégorie -->
+        <section class="grid-2-analytics">
+            <div class="card" style="margin-bottom:0;">
+                <div class="cycle-bar" style="margin-bottom:12px;">
+                    <h3 style="margin:0; font-size:15px;">Comptes</h3>
+                    <span class="cycle-sub">Cliquez pour filtrer</span>
+                </div>
+                <div class="accounts-grid" id="accountsGrid"></div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+                <div class="cycle-bar" style="margin-bottom:12px;">
+                    <h3 style="margin:0; font-size:15px;">Dépenses par catégorie</h3>
+                    <span class="cycle-sub" id="catChartSubtitle">Cycle actif</span>
+                </div>
+                <div id="categoryChartContainer"></div>
+            </div>
+        </section>
+
+        <!-- Opérations -->
+        <section class="card">
+            <div class="cycle-bar" style="margin-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <h3 style="margin:0; font-size:15px;">Opérations du cycle</h3>
+                    <span class="pill" id="reconTableBadge">0 / 0 pointées</span>
+                </div>
+                <div class="toolbar">
+                    <span class="cycle-sub" id="txSummary">0 opération</span>
+                    <button type="button" class="btn-sm" onclick="exportCycleCSV()">Export CSV</button>
+                </div>
+            </div>
+
+            <div class="filters">
+                <input type="text" id="searchInput" oninput="render()" placeholder="Rechercher un libellé...">
+                <select id="categoryFilter" onchange="render()">
+                    <option value="all">Toutes catégories</option>
+                </select>
+                <select id="typeFilter" onchange="render()">
+                    <option value="all">Tous types</option>
+                    <option value="income">Revenus (+)</option>
+                    <option value="expense">Dépenses (-)</option>
+                    <option value="transfer">Virements (⇄)</option>
+                </select>
+                <select id="originFilter" onchange="render()">
+                    <option value="all">Origine : Toutes</option>
+                    <option value="recurring">↻ Récurrentes</option>
+                    <option value="standard">Standard (ponctuelles)</option>
+                </select>
+                <select id="reconFilter" onchange="render()">
+                    <option value="all">Pointage : Tous</option>
+                    <option value="yes">Pointées</option>
+                    <option value="no">Non pointées</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="center" style="width:65px;">Pointé</th>
+                            <th>Date</th>
+                            <th>Libellé</th>
+                            <th>Catégorie</th>
+                            <th>Compte</th>
+                            <th class="right">Montant</th>
+                            <th class="right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="txTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modale Opération -->
+    <div class="modal-backdrop" id="txModal">
+        <div class="modal">
+            <h3 id="txModalTitle">Nouvelle opération</h3>
+            <form onsubmit="saveTx(event)">
+                <input type="hidden" id="txId">
+                <div class="form-grid-2">
+                    <div class="form-row">
+                        <label for="txType">Type</label>
+                        <select id="txType" onchange="autoSelectCategoryByType()">
+                            <option value="expense">Dépense (-)</option>
+                            <option value="income">Revenu (+)</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label for="txAmount">Montant (€)</label>
+                        <input type="number" id="txAmount" step="0.01" min="0.01" required>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-row">
+                        <label for="txDate">Date</label>
+                        <input type="date" id="txDate" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="txAccount">Compte</label>
+                        <select id="txAccount" required></select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label for="txCategory">Catégorie</label>
+                    <select id="txCategory" required></select>
+                </div>
+                <div class="form-row">
+                    <label for="txLabel">Libellé</label>
+                    <input type="text" id="txLabel" required placeholder="Ex: Courses, Salaire, Loyer...">
+                </div>
+                <div class="form-row">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text);">
+                        <input type="checkbox" id="txReconciled" style="width:auto;">
+                        <span>Opération pointée sur le relevé bancaire</span>
+                    </label>
+                </div>
+                <div id="txRecurringNotice" style="display:none; background:var(--primary-soft); border:1px solid #c7d2fe; border-radius:10px; padding:10px; margin-bottom:12px; font-size:12px; color:#312e81;">
+                    <strong>↻ Cette opération est liée à une règle récurrente.</strong>
+                    <div style="margin-top:4px;">Enregistrer ici ne modifie que ce cycle (détachement). Pour modifier ce cycle <strong>et les suivants</strong>, utilisez le bouton ci-dessous.</div>
+                    <button type="button" class="btn-sm btn-primary" style="margin-top:8px;" id="txEditRuleBtn">Modifier la récurrence dès ce cycle</button>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeModal('txModal')">Annuler</button>
+                    <button type="submit" class="btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Virement Interne -->
+    <div class="modal-backdrop" id="transferModal">
+        <div class="modal">
+            <h3>Virement entre comptes</h3>
+            <p class="cycle-sub" style="margin-top:-8px; margin-bottom:14px;">
+                Crée automatiquement une sortie sur le compte source et une entrée liée sur le compte destinataire.
+            </p>
+            <form onsubmit="saveTransfer(event)">
+                <div class="form-grid-2">
+                    <div class="form-row">
+                        <label for="trFrom">Compte source (-)</label>
+                        <select id="trFrom" required></select>
+                    </div>
+                    <div class="form-row">
+                        <label for="trTo">Compte destinataire (+)</label>
+                        <select id="trTo" required></select>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-row">
+                        <label for="trAmount">Montant (€)</label>
+                        <input type="number" id="trAmount" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="trDate">Date</label>
+                        <input type="date" id="trDate" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label for="trLabel">Motif / Libellé</label>
+                    <input type="text" id="trLabel" value="Virement épargne mensuel" required>
+                </div>
+                <div class="form-row">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text);">
+                        <input type="checkbox" id="trReconciled" style="width:auto;">
+                        <span>Pointer immédiatement les deux mouvements</span>
+                    </label>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeModal('transferModal')">Annuler</button>
+                    <button type="submit" class="btn-primary">Valider le virement</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Opérations Récurrentes -->
+    <div class="modal-backdrop" id="recurringModal">
+        <div class="modal" style="max-width:600px;">
+            <h3>Opérations récurrentes mensuelles</h3>
+            <p class="cycle-sub" style="margin-top:-8px; margin-bottom:12px;">
+                Chaque modification d'une récurrence s'applique <strong>à compter du cycle actif (<span id="recModalCycleName"></span>) et pour tous les cycles suivants</strong> sans altérer l'historique passé.
+            </p>
+            <div id="recurringList" style="margin-bottom:14px;"></div>
+
+            <form onsubmit="saveRecurringRule(event)" style="padding-top:12px; border-top:1px solid var(--border);">
+                <input type="hidden" id="recEditId">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <strong style="font-size:13px; color:var(--primary);" id="recFormTitle">+ Nouveau modèle récurrent</strong>
+                    <button type="button" class="btn-sm" id="recCancelEditBtn" style="display:none;" onclick="resetRecurringForm()">Annuler édition</button>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-row">
+                        <label for="recType">Type</label>
+                        <select id="recType" onchange="autoSelectRecurringCategory()">
+                            <option value="expense">Dépense (-)</option>
+                            <option value="income">Revenu (+)</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label for="recAmount">Montant (€)</label>
+                        <input type="number" id="recAmount" step="0.01" min="0.01" required>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-row">
+                        <label for="recAccount">Compte</label>
+                        <select id="recAccount" required></select>
+                    </div>
+                    <div class="form-row">
+                        <label for="recCategory">Catégorie</label>
+                        <select id="recCategory" required></select>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-row">
+                        <label for="recLabel">Libellé</label>
+                        <input type="text" id="recLabel" required placeholder="Ex: Loyer, Salaire, Internet">
+                    </div>
+                    <div class="form-row">
+                        <label for="recDay">Jour du mois (1-28)</label>
+                        <input type="number" id="recDay" min="1" max="28" value="1" required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeModal('recurringModal')">Fermer</button>
+                    <button type="button" class="btn-teal" onclick="injectRecurringToActivePeriod()">Injecter dans ce cycle</button>
+                    <button type="submit" class="btn-primary" id="recSubmitBtn">+ Ajouter modèle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Comptes & Soldes initiaux -->
+    <div class="modal-backdrop" id="accountModal">
+        <div class="modal">
+            <h3>Comptes & Soldes initiaux</h3>
+            <div id="accountEditList"></div>
+            <form onsubmit="addAccount(event)" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+                <div class="form-grid-2">
+                    <div class="form-row">
+                        <label for="newAccName">Nouveau compte</label>
+                        <input type="text" id="newAccName" required placeholder="Ex: Livret A">
+                    </div>
+                    <div class="form-row">
+                        <label for="newAccInit">Solde initial (€)</label>
+                        <input type="number" id="newAccInit" step="0.01" value="0" required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeModal('accountModal')">Fermer</button>
+                    <button type="submit" class="btn-primary">Ajouter le compte</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Nouvelle Période -->
+    <div class="modal-backdrop" id="periodModal">
+        <div class="modal">
+            <h3>Ouvrir une nouvelle période</h3>
+            <form onsubmit="createNextPeriod(event)">
+                <div class="form-row">
+                    <label for="newPeriodName">Nom du cycle</label>
+                    <input type="text" id="newPeriodName" required placeholder="Ex: Cycle Janvier 2027">
+                </div>
+                <div class="form-row">
+                    <label for="newPeriodStart">Date de début</label>
+                    <input type="date" id="newPeriodStart" required>
+                </div>
+                <div class="form-row">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text);">
+                        <input type="checkbox" id="newPeriodAutoRecurring" checked style="width:auto;">
+                        <span>Injecter automatiquement les opérations récurrentes</span>
+                    </label>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeModal('periodModal')">Annuler</button>
+                    <button type="submit" class="btn-teal">Créer le cycle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Édition / Suppression de Période -->
+    <div class="modal-backdrop" id="editPeriodModal">
+        <div class="modal">
+            <h3>Modifier le cycle actif</h3>
+            <form onsubmit="savePeriodEdit(event)">
+                <div class="form-row">
+                    <label for="editPeriodName">Nom du cycle</label>
+                    <input type="text" id="editPeriodName" required>
+                </div>
+                <div class="form-row">
+                    <label for="editPeriodStart">Date de début</label>
+                    <input type="date" id="editPeriodStart" required>
+                </div>
+                <div class="modal-actions" style="justify-content:space-between;">
+                    <button type="button" class="btn-danger" id="deletePeriodBtn" onclick="deletePeriod()">Supprimer ce cycle</button>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" onclick="closeModal('editPeriodModal')">Annuler</button>
+                        <button type="submit" class="btn-primary">Enregistrer</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Sauvegarde & Export / Import -->
+    <div class="modal-backdrop" id="backupModal">
+        <div class="modal">
+            <h3>Sauvegarde, Export & Données</h3>
+            <p class="cycle-sub" style="margin-top:-8px; margin-bottom:14px;">
+                Vos données sont synchronisées dans votre espace Supabase et conservées localement pour fonctionner même en cas de coupure. L’export JSON reste recommandé comme sauvegarde indépendante.
+            </p>
+            <div class="list-item-row">
+                <div>
+                    <strong>Sauvegarde complète (JSON)</strong>
+                    <div class="cycle-sub">Inclut comptes, périodes, opérations et récurrences</div>
+                </div>
+                <button type="button" class="btn-primary" onclick="exportFullJSON()">Exporter JSON</button>
+            </div>
+            <div class="list-item-row">
+                <div>
+                    <strong>Restaurer une sauvegarde (JSON)</strong>
+                    <div class="cycle-sub">Remplace les données actuelles par le fichier</div>
+                </div>
+                <label class="btn-soft-indigo" style="padding:8px 13px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; border:1px solid #c7d2fe;">
+                    Importer JSON
+                    <input type="file" accept=".json,application/json" style="display:none;" onchange="importFullJSON(event)">
+                </label>
+            </div>
+            <div class="list-item-row">
+                <div>
+                    <strong>Export Excel / Tableur (CSV)</strong>
+                    <div class="cycle-sub">Opérations du cycle actif avec état de pointage</div>
+                </div>
+                <button type="button" onclick="exportCycleCSV()">Exporter CSV</button>
+            </div>
+            <div class="list-item-row" style="border-color:#fecdd3; background:var(--rose-soft);">
+                <div>
+                    <strong style="color:var(--rose);">Réinitialiser les données de démo</strong>
+                    <div class="cycle-sub">Restaure les exemples d'origine</div>
+                </div>
+                <button type="button" class="btn-danger" onclick="resetDemoData()">Réinitialiser</button>
+            </div>
+            <div class="modal-actions">
+                <button type="button" onclick="closeModal('backupModal')">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale de confirmation personnalisée (pour TOUTES les suppressions) -->
+    <div class="modal-backdrop" id="confirmModal" style="z-index: 90;">
+        <div class="modal" style="max-width:440px;">
+            <h3 id="confirmTitle" style="color:var(--rose);">Confirmation de suppression</h3>
+            <p id="confirmMessage" style="font-size:14px; color:var(--text); margin:0 0 16px; line-height:1.5;"></p>
+            <div class="modal-actions">
+                <button type="button" onclick="closeModal('confirmModal')">Annuler</button>
+                <button type="button" class="btn-danger-solid" id="confirmOkBtn">Confirmer la suppression</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Connexion : cette fenêtre reste ouverte tant qu’aucune session Supabase n’est active. -->
+    <div class="modal-backdrop open" id="authModal" style="z-index:120; background:rgba(15,23,42,.72);">
+        <div class="modal" style="max-width:430px;">
+            <div class="brand" style="margin-bottom:16px;">
+                <div class="brand-badge">€</div>
+                <div><h3 style="margin:0;">Connexion à MonBudget</h3><div class="cycle-sub">Un compte personnel protège et synchronise vos données.</div></div>
+            </div>
+            <div id="configPanel" style="display:none; border:1px solid var(--border); background:var(--surface-2); padding:14px; border-radius:12px; margin-bottom:14px;">
+                <strong style="display:block; margin-bottom:8px;">Configuration du projet Supabase « monbudget »</strong>
+                <p class="auth-help" style="margin:0 0 10px;">Ces deux valeurs seront enregistrées uniquement dans ce navigateur. Elles ne sont pas intégrées au fichier HTML ni envoyées à GitHub.</p>
+                <div class="form-row"><label for="configSupabaseUrl">Project URL</label><input type="text" id="configSupabaseUrl" inputmode="url" autocomplete="off" placeholder="https://xxxxxxxx.supabase.co"></div>
+                <div class="form-row"><label for="configSupabaseKey">Publishable key</label><input type="password" id="configSupabaseKey" autocomplete="off" placeholder="sb_publishable_… ou ancienne clé anon"></div>
+                <div id="configMessage" class="auth-message" aria-live="polite"></div>
+                <div class="modal-actions">
+                    <button type="button" id="cancelConfigBtn" onclick="closeConfigPanel()">Annuler</button>
+                    <button type="button" class="btn-primary" onclick="saveSupabaseConfigFromUI()">Enregistrer sur cet appareil</button>
+                </div>
+            </div>
+            <form id="authForm" onsubmit="signIn(event)">
+                <div class="form-row"><label for="authEmail">Adresse e-mail</label><input type="email" id="authEmail" autocomplete="email" required></div>
+                <div class="form-row"><label for="authPassword">Mot de passe (6 caractères minimum)</label><input type="password" id="authPassword" autocomplete="current-password" minlength="6" required></div>
+                <div id="authMessage" class="auth-message" aria-live="polite">Vérification de la session…</div>
+                <div class="modal-actions">
+                    <button type="button" onclick="openConfigPanel()">Configuration</button>
+                    <button type="button" id="signUpBtn" onclick="signUp()">Créer mon compte</button>
+                    <button type="submit" class="btn-primary" id="signInBtn">Se connecter</button>
+                </div>
+            </form>
+            <p class="auth-help" id="authHelp" style="margin:14px 0 0;">Lors de la première inscription, Supabase peut demander de confirmer l’adresse e-mail. Utilisez ensuite le même compte sur le Mac et l’iPhone.</p>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const STORAGE_KEY = 'monbudget_cycle_complete_v5_supabase';
+
+        // Aucun identifiant réel n'est intégré au fichier. La configuration est saisie dans l'interface
+        // et conservée uniquement dans le localStorage de chaque appareil.
+        const SUPABASE_CONFIG_KEY = 'monbudget_supabase_config_v1';
+        let SUPABASE_URL = '';
+        let SUPABASE_PUBLISHABLE_KEY = '';
+
+        function loadSupabaseConfig() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(SUPABASE_CONFIG_KEY) || '{}');
+                SUPABASE_URL = String(saved.url || '').trim().replace(/\/$/, '');
+                SUPABASE_PUBLISHABLE_KEY = String(saved.key || '').trim();
+            } catch {
+                SUPABASE_URL = '';
+                SUPABASE_PUBLISHABLE_KEY = '';
+            }
+        }
+        loadSupabaseConfig();
+
+        let supabaseClient = null;
+        let currentUser = null;
+        let cloudReady = false;
+        let applyingRemoteState = false;
+        let cloudSaveTimer = null;
+        let syncInFlight = false;
+        let syncRequested = false;
+        let hasUnsyncedChanges = false;
+        let lastCloudUpdatedAt = null;
+        let realtimeChannel = null;
+
+        // 25 catégories structurées (19 Dépenses, 5 Revenus, 1 Interne)
+        const CATEGORIES = [
+            // Dépenses (19)
+            { id: 'alimentation', group: 'Dépenses', label: 'Alimentation & Courses', color: '#059669', bg: '#ecfdf5' },
+            { id: 'logement', group: 'Dépenses', label: 'Logement & Loyer', color: '#4f46e5', bg: '#eef2ff' },
+            { id: 'energie', group: 'Dépenses', label: 'Énergie & Eau', color: '#d97706', bg: '#fffbeb' },
+            { id: 'telecom', group: 'Dépenses', label: 'Télécom & Internet', color: '#0284c7', bg: '#f0f9ff' },
+            { id: 'transport', group: 'Dépenses', label: 'Transport & Carburant', color: '#0891b2', bg: '#ecfeff' },
+            { id: 'sante', group: 'Dépenses', label: 'Santé & Pharmacie', color: '#e11d48', bg: '#fff1f2' },
+            { id: 'assurances', group: 'Dépenses', label: 'Assurances', color: '#7c3aed', bg: '#f5f3ff' },
+            { id: 'impots', group: 'Dépenses', label: 'Impôts & Taxes', color: '#be123c', bg: '#ffe4e6' },
+            { id: 'restaurants', group: 'Dépenses', label: 'Restaurants & Sorties', color: '#ea580c', bg: '#fff7ed' },
+            { id: 'shopping', group: 'Dépenses', label: 'Shopping & Vêtements', color: '#db2777', bg: '#fdf2f8' },
+            { id: 'loisirs', group: 'Dépenses', label: 'Loisirs & Culture', color: '#9333ea', bg: '#faf5ff' },
+            { id: 'sport', group: 'Dépenses', label: 'Sport & Bien-être', color: '#16a34a', bg: '#f0fdf4' },
+            { id: 'voyages', group: 'Dépenses', label: 'Voyages & Vacances', color: '#0d9488', bg: '#f0fdfa' },
+            { id: 'education', group: 'Dépenses', label: 'Éducation & Formation', color: '#2563eb', bg: '#eff6ff' },
+            { id: 'enfants', group: 'Dépenses', label: 'Enfants & Famille', color: '#c026d3', bg: '#fdf4ff' },
+            { id: 'animaux', group: 'Dépenses', label: 'Animaux', color: '#b45309', bg: '#fef3c7' },
+            { id: 'cadeaux', group: 'Dépenses', label: 'Cadeaux & Dons', color: '#e879f9', bg: '#fdf4ff' },
+            { id: 'frais_bancaires', group: 'Dépenses', label: 'Frais bancaires', color: '#475569', bg: '#f1f5f9' },
+            { id: 'autre_depense', group: 'Dépenses', label: 'Autre dépense', color: '#64748b', bg: '#f8fafc' },
+            // Revenus (5)
+            { id: 'salaire', group: 'Revenus', label: 'Salaire', color: '#059669', bg: '#ecfdf5' },
+            { id: 'primes', group: 'Revenus', label: 'Primes & Bonus', color: '#10b981', bg: '#ecfdf5' },
+            { id: 'aides', group: 'Revenus', label: 'Aides & Allocations', color: '#0d9488', bg: '#f0fdfa' },
+            { id: 'remboursements', group: 'Revenus', label: 'Remboursements', color: '#0284c7', bg: '#f0f9ff' },
+            { id: 'autre_revenu', group: 'Revenus', label: 'Autre revenu', color: '#65a30d', bg: '#f7fee7' },
+            // Interne (1)
+            { id: 'virement', group: 'Interne', label: 'Virement interne', color: '#4f46e5', bg: '#eef2ff' }
+        ];
+
+        function getCategoryMeta(catId) {
+            return CATEGORIES.find(c => c.id === catId) || CATEGORIES.find(c => c.id === 'autre_depense');
+        }
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function todayISO() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function fmtEUR(n) {
+            return (Number(n) || 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+        }
+
+        function showToast(msg, type = 'default') {
+            const box = document.getElementById('toastContainer');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 260);
+            }, 2800);
+        }
+
+        // Modale de confirmation personnalisée (obligatoire pour toutes les suppressions)
+        let pendingConfirmCallback = null;
+        function openConfirmModal({ title, message, confirmLabel = 'Confirmer la suppression', onConfirm }) {
+            const titleEl = document.getElementById('confirmTitle');
+            const msgEl = document.getElementById('confirmMessage');
+            const okBtn = document.getElementById('confirmOkBtn');
+            const modalEl = document.getElementById('confirmModal');
+            if (!titleEl || !msgEl || !okBtn || !modalEl) return;
+
+            titleEl.textContent = title || 'Confirmation';
+            msgEl.textContent = message || 'Êtes-vous sûr de vouloir effectuer cette action ?';
+            okBtn.textContent = confirmLabel;
+            pendingConfirmCallback = onConfirm;
+
+            okBtn.onclick = () => {
+                closeModal('confirmModal');
+                if (typeof pendingConfirmCallback === 'function') {
+                    const cb = pendingConfirmCallback;
+                    pendingConfirmCallback = null;
+                    cb();
+                }
+            };
+            modalEl.classList.add('open');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('open');
+        }
+
+        function defaultData() {
+            const d = todayISO();
+            const ym = d.slice(0, 7);
+            return {
+                selectedAccountId: 'a1', // Compte Courant par défaut
+                activePeriodId: 'p1',
+                periods: [
+                    { id: 'p1', name: `Cycle ${ym}`, startDate: `${ym}-01` }
+                ],
+                accounts: [
+                    { id: 'a1', name: 'Compte Courant', initialBalance: 1500 },
+                    { id: 'a2', name: 'Livret Épargne', initialBalance: 3000 }
+                ],
+                recurring: [
+                    {
+                        id: 'r1',
+                        versions: [
+                            { fromPeriodId: 'p1', type: 'income', category: 'salaire', label: 'Salaire mensuel', amount: 2450, accountId: 'a1', day: 1 }
+                        ]
+                    },
+                    {
+                        id: 'r2',
+                        versions: [
+                            { fromPeriodId: 'p1', type: 'expense', category: 'logement', label: 'Loyer appartement', amount: 850, accountId: 'a1', day: 5 }
+                        ]
+                    }
+                ],
+                transactions: [
+                    { id: 't1', periodId: 'p1', recurringId: 'r1', type: 'income', category: 'salaire', label: 'Salaire mensuel', amount: 2450, date: `${ym}-01`, accountId: 'a1', reconciled: true },
+                    { id: 't2', periodId: 'p1', recurringId: 'r2', type: 'expense', category: 'logement', label: 'Loyer appartement', amount: 850, date: `${ym}-05`, accountId: 'a1', reconciled: false },
+                    { id: 't3', periodId: 'p1', type: 'expense', category: 'alimentation', label: 'Courses supermarché', amount: 118.40, date: `${ym}-06`, accountId: 'a1', reconciled: true },
+                    { id: 't4', periodId: 'p1', type: 'expense', category: 'energie', label: 'Facture électricité', amount: 74.00, date: `${ym}-08`, accountId: 'a1', reconciled: false }
+                ]
+            };
+        }
+
+        function normalizeAndRepairState(parsed) {
+            const fallback = defaultData();
+            if (!parsed || typeof parsed !== 'object') return fallback;
+
+            if (!Array.isArray(parsed.periods) || parsed.periods.length === 0) {
+                parsed.periods = fallback.periods;
+            }
+            if (!Array.isArray(parsed.accounts) || parsed.accounts.length === 0) {
+                parsed.accounts = fallback.accounts;
+            } else {
+                // Nettoie d'éventuels comptes invalides/vides
+                parsed.accounts = parsed.accounts
+                    .filter(a => a && typeof a === 'object' && String(a.name || '').trim().length > 0)
+                    .map((a, idx) => ({
+                        id: a.id || `a-${idx + 1}`,
+                        name: String(a.name).trim(),
+                        initialBalance: Number(a.initialBalance) || 0
+                    }));
+                if (parsed.accounts.length === 0) {
+                    parsed.accounts = fallback.accounts;
+                }
+            }
+
+            if (!Array.isArray(parsed.transactions)) parsed.transactions = [];
+            if (!Array.isArray(parsed.recurring)) parsed.recurring = [];
+
+            const firstAccId = parsed.accounts[0].id;
+
+            // Migration des anciennes règles récurrentes sans versions
+            parsed.recurring = parsed.recurring.map(r => {
+                if (Array.isArray(r.versions) && r.versions.length > 0) {
+                    return {
+                        id: r.id || `r-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                        versions: r.versions.map(v => ({
+                            ...v,
+                            accountId: parsed.accounts.some(a => a.id === v.accountId) ? v.accountId : firstAccId
+                        }))
+                    };
+                }
+                return {
+                    id: r.id || `r-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    versions: [{
+                        fromPeriodId: parsed.periods[0].id,
+                        type: r.type || 'expense',
+                        category: r.category || 'autre_depense',
+                        label: r.label || 'Opération récurrente',
+                        amount: Number(r.amount) || 0,
+                        accountId: parsed.accounts.some(a => a.id === r.accountId) ? r.accountId : firstAccId,
+                        day: Number(r.day) || 1
+                    }]
+                };
+            });
+
+            // Réparation des transactions
+            parsed.transactions = parsed.transactions
+                .filter(t => t && typeof t === 'object')
+                .map(t => ({
+                    ...t,
+                    accountId: parsed.accounts.some(a => a.id === t.accountId) ? t.accountId : firstAccId,
+                    category: t.category || (t.type === 'income' ? 'autre_revenu' : 'autre_depense'),
+                    amount: Number(t.amount) || 0,
+                    reconciled: Boolean(t.reconciled)
+                }));
+
+            if (!parsed.periods.some(p => p.id === parsed.activePeriodId)) {
+                parsed.activePeriodId = parsed.periods[0].id;
+            }
+
+            // Par défaut sur Compte Courant ('a1') si non défini ou invalide
+            if (!parsed.selectedAccountId) {
+                parsed.selectedAccountId = parsed.accounts.some(a => a.id === 'a1') ? 'a1' : firstAccId;
+            } else if (parsed.selectedAccountId !== 'all' && !parsed.accounts.some(a => a.id === parsed.selectedAccountId)) {
+                parsed.selectedAccountId = parsed.accounts.some(a => a.id === 'a1') ? 'a1' : firstAccId;
+            }
+
+            return parsed;
+        }
+
+        function loadState() {
+            try {
+                // Reprend aussi les données de la version locale précédente si elles existent sur ce même domaine.
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('monbudget_cycle_complete_v4');
+                if (!raw) return defaultData();
+                const repaired = normalizeAndRepairState(JSON.parse(raw));
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(repaired)); } catch {}
+                return repaired;
+            } catch {
+                return defaultData();
+            }
+        }
+
+        let state = loadState();
+
+        function saveLocalOnly() {
+            state = normalizeAndRepairState(state);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        // Toutes les fonctions existantes continuent d'appeler save(). Cette version enregistre
+        // immédiatement dans le navigateur puis programme une écriture cloud groupée.
+        function save() {
+            try {
+                saveLocalOnly();
+                hasUnsyncedChanges = true;
+                scheduleCloudSave();
+            } catch (e) {
+                console.error('Erreur sauvegarde locale:', e);
+                updateSyncUI('error', 'Erreur locale');
+            }
+        }
+
+        function isSupabaseConfigured() {
+            return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL)
+                && !SUPABASE_URL.includes('VOTRE_')
+                && SUPABASE_PUBLISHABLE_KEY.length > 30
+                && !SUPABASE_PUBLISHABLE_KEY.includes('VOTRE_');
+        }
+
+        function updateSyncUI(kind, text) {
+            const pill = document.getElementById('syncPill');
+            const label = document.getElementById('syncText');
+            if (pill) pill.className = `sync-pill ${kind || ''}`.trim();
+            if (label) label.textContent = text;
+        }
+
+        function setAuthMessage(text, kind = '') {
+            const el = document.getElementById('authMessage');
+            if (!el) return;
+            el.textContent = text;
+            el.className = `auth-message ${kind}`.trim();
+        }
+
+        function setAuthBusy(busy) {
+            const signInBtn = document.getElementById('signInBtn');
+            const signUpBtn = document.getElementById('signUpBtn');
+            if (signInBtn) signInBtn.disabled = busy;
+            if (signUpBtn) signUpBtn.disabled = busy;
+        }
+
+        function showAuthOrConfig(showConfig) {
+            const panel = document.getElementById('configPanel');
+            const form = document.getElementById('authForm');
+            const help = document.getElementById('authHelp');
+            if (panel) panel.style.display = showConfig ? 'block' : 'none';
+            if (form) form.style.display = showConfig ? 'none' : 'block';
+            if (help) help.style.display = showConfig ? 'none' : 'block';
+            const cancel = document.getElementById('cancelConfigBtn');
+            if (cancel) cancel.style.display = currentUser ? 'inline-flex' : 'none';
+        }
+
+        function openAuthGate(message = 'Connectez-vous pour accéder à vos données.') {
+            document.body.classList.add('app-locked');
+            document.getElementById('authModal')?.classList.add('open');
+            const needsConfig = !isSupabaseConfigured();
+            showAuthOrConfig(needsConfig);
+            if (needsConfig) {
+                openConfigPanel(false);
+                updateSyncUI('error', 'À configurer');
+            } else {
+                setAuthMessage(message);
+                updateSyncUI('', 'Déconnecté');
+            }
+        }
+
+        function closeAuthGate() {
+            document.body.classList.remove('app-locked');
+            document.getElementById('authModal')?.classList.remove('open');
+        }
+
+        function openConfigPanel(lockApp = true) {
+            if (lockApp) {
+                document.body.classList.add('app-locked');
+                document.getElementById('authModal')?.classList.add('open');
+            }
+            showAuthOrConfig(true);
+            const urlInput = document.getElementById('configSupabaseUrl');
+            const keyInput = document.getElementById('configSupabaseKey');
+            if (urlInput) urlInput.value = SUPABASE_URL;
+            if (keyInput) keyInput.value = SUPABASE_PUBLISHABLE_KEY;
+            const msg = document.getElementById('configMessage');
+            if (msg) {
+                msg.textContent = isSupabaseConfigured()
+                    ? 'Configuration actuelle chargée. Enregistrer recharge l’application.'
+                    : 'Saisissez la Project URL et la Publishable key trouvées dans Supabase.';
+                msg.className = 'auth-message';
+            }
+        }
+
+        function closeConfigPanel() {
+            if (currentUser) {
+                showAuthOrConfig(false);
+                closeAuthGate();
+            } else if (isSupabaseConfigured()) {
+                showAuthOrConfig(false);
+            }
+        }
+
+        function saveSupabaseConfigFromUI() {
+            const url = document.getElementById('configSupabaseUrl')?.value.trim().replace(/\/$/, '') || '';
+            const key = document.getElementById('configSupabaseKey')?.value.trim() || '';
+            const msg = document.getElementById('configMessage');
+            const urlOk = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url);
+            const keyOk = key.length > 30;
+            if (!urlOk || !keyOk) {
+                if (msg) {
+                    msg.textContent = 'Valeurs invalides : utilisez la Project URL complète et la Publishable key, sans espace.';
+                    msg.className = 'auth-message error';
+                }
+                return;
+            }
+            localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify({ url, key }));
+            if (msg) {
+                msg.textContent = 'Configuration enregistrée. Rechargement…';
+                msg.className = 'auth-message success';
+            }
+            window.setTimeout(() => window.location.reload(), 250);
+        }
+
+        function scheduleCloudSave() {
+            if (!cloudReady || !currentUser || applyingRemoteState) return;
+            clearTimeout(cloudSaveTimer);
+            updateSyncUI('busy', 'Modifications…');
+            cloudSaveTimer = setTimeout(() => pushStateToCloud(false), 650);
+        }
+
+        async function pushStateToCloud(showNotification = false) {
+            if (!cloudReady || !currentUser || !supabaseClient) return;
+            if (syncInFlight) {
+                syncRequested = true;
+                return;
+            }
+            syncInFlight = true;
+            updateSyncUI('busy', 'Envoi…');
+            try {
+                const now = new Date().toISOString();
+                const snapshot = JSON.parse(JSON.stringify(normalizeAndRepairState(state)));
+                const { data, error } = await supabaseClient
+                    .from('budget_data')
+                    .upsert({ user_id: currentUser.id, data: snapshot, updated_at: now }, { onConflict: 'user_id' })
+                    .select('updated_at')
+                    .single();
+                if (error) throw error;
+                lastCloudUpdatedAt = data?.updated_at || now;
+                hasUnsyncedChanges = false;
+                updateSyncUI('online', 'Synchronisé');
+                if (showNotification) showToast('Données synchronisées avec Supabase.', 'success');
+            } catch (error) {
+                console.error('Erreur de synchronisation:', error);
+                updateSyncUI('error', 'Hors ligne / erreur');
+                if (showNotification) showToast(`Synchronisation impossible : ${error.message || 'erreur inconnue'}`, 'error');
+            } finally {
+                syncInFlight = false;
+                if (syncRequested) {
+                    syncRequested = false;
+                    scheduleCloudSave();
+                }
+            }
+        }
+
+        function applyCloudState(data, updatedAt) {
+            if (!data || typeof data !== 'object') return;
+            applyingRemoteState = true;
+            try {
+                state = normalizeAndRepairState(data);
+                saveLocalOnly();
+                lastCloudUpdatedAt = updatedAt || lastCloudUpdatedAt;
+                render();
+                updateSyncUI('online', 'Synchronisé');
+            } finally {
+                applyingRemoteState = false;
+            }
+        }
+
+        async function pullStateFromCloud(showNotification = false) {
+            if (!currentUser || !supabaseClient) return;
+            if (hasUnsyncedChanges && cloudReady) {
+                await pushStateToCloud(showNotification);
+                return;
+            }
+            updateSyncUI('busy', 'Lecture…');
+            try {
+                const { data, error } = await supabaseClient
+                    .from('budget_data')
+                    .select('data, updated_at')
+                    .eq('user_id', currentUser.id)
+                    .maybeSingle();
+                if (error) throw error;
+                if (data?.data) {
+                    applyCloudState(data.data, data.updated_at);
+                    if (showNotification) showToast('Dernières données récupérées.', 'success');
+                } else {
+                    // Premier appareil/compte : la copie locale devient la première copie cloud.
+                    cloudReady = true;
+                    await pushStateToCloud(showNotification);
+                }
+            } catch (error) {
+                console.error('Erreur de lecture Supabase:', error);
+                updateSyncUI('error', 'Hors ligne / erreur');
+                if (showNotification) showToast(`Lecture impossible : ${error.message || 'erreur inconnue'}`, 'error');
+            }
+        }
+
+        function subscribeToCloudChanges() {
+            if (!supabaseClient || !currentUser) return;
+            if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
+            realtimeChannel = supabaseClient
+                .channel(`budget-state-${currentUser.id}`)
+                .on('postgres_changes', {
+                    event: '*', schema: 'public', table: 'budget_data', filter: `user_id=eq.${currentUser.id}`
+                }, payload => {
+                    const row = payload.new;
+                    if (!row?.data || row.updated_at === lastCloudUpdatedAt || hasUnsyncedChanges) return;
+                    applyCloudState(row.data, row.updated_at);
+                    showToast('Mise à jour reçue depuis un autre appareil.', 'success');
+                })
+                .subscribe();
+        }
+
+        async function processSession(session) {
+            if (!session?.user) {
+                currentUser = null;
+                cloudReady = false;
+                openAuthGate('Connectez-vous, ou créez votre compte personnel.');
+                return;
+            }
+            if (currentUser?.id === session.user.id && cloudReady) return;
+            currentUser = session.user;
+            cloudReady = false;
+            closeAuthGate();
+            updateSyncUI('busy', 'Connexion…');
+            await pullStateFromCloud(false);
+            cloudReady = true;
+            subscribeToCloudChanges();
+            updateSyncUI('online', 'Synchronisé');
+        }
+
+        async function signIn(event) {
+            event?.preventDefault();
+            if (!supabaseClient) return;
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            setAuthBusy(true);
+            setAuthMessage('Connexion en cours…');
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) {
+                setAuthMessage(error.message, 'error');
+                setAuthBusy(false);
+            } else {
+                setAuthMessage('Connexion réussie.', 'success');
+                setAuthBusy(false);
+            }
+        }
+
+        async function signUp() {
+            if (!supabaseClient) return;
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            if (!email || password.length < 6) {
+                setAuthMessage('Saisissez un e-mail valide et un mot de passe d’au moins 6 caractères.', 'error');
+                return;
+            }
+            setAuthBusy(true);
+            setAuthMessage('Création du compte…');
+            const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+            const { data, error } = await supabaseClient.auth.signUp({
+                email, password, options: { emailRedirectTo: cleanUrl }
+            });
+            if (error) {
+                setAuthMessage(error.message, 'error');
+            } else if (data.session) {
+                setAuthMessage('Compte créé et connecté.', 'success');
+            } else {
+                setAuthMessage('Compte créé. Confirmez l’adresse via l’e-mail reçu, puis revenez vous connecter.', 'success');
+            }
+            setAuthBusy(false);
+        }
+
+        async function signOut() {
+            if (!supabaseClient) return;
+            await supabaseClient.auth.signOut();
+            showToast('Vous êtes déconnecté.');
+        }
+
+        async function syncNow() {
+            if (!currentUser) {
+                openAuthGate();
+                return;
+            }
+            // Envoie d’abord les changements locaux éventuels, sinon relit le cloud.
+            await pullStateFromCloud(true);
+        }
+
+        async function initializeSupabase() {
+            render();
+            if (!isSupabaseConfigured()) {
+                openAuthGate('Configuration Supabase requise sur cet appareil.');
+                updateSyncUI('error', 'À configurer');
+                return;
+            }
+            if (!window.supabase?.createClient) {
+                openAuthGate('La bibliothèque Supabase n’a pas pu être chargée. Vérifiez la connexion Internet.');
+                setAuthBusy(true);
+                updateSyncUI('error', 'Bibliothèque absente');
+                return;
+            }
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+                auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+            });
+            supabaseClient.auth.onAuthStateChange((_event, session) => {
+                window.setTimeout(() => processSession(session), 0);
+            });
+            const { data, error } = await supabaseClient.auth.getSession();
+            if (error) {
+                openAuthGate(`Session impossible : ${error.message}`);
+                return;
+            }
+            await processSession(data.session);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && currentUser && cloudReady) pullStateFromCloud(false);
+            });
+            window.addEventListener('online', () => pushStateToCloud(false));
+        }
+
+        function getSelectedAccount() {
+            const sel = document.getElementById('accountSelect');
+            if (sel && sel.value) {
+                return sel.value;
+            }
+            return state.selectedAccountId || (state.accounts[0] ? state.accounts[0].id : 'all');
+        }
+
+        function onAccountFilterChange(newValue) {
+            state.selectedAccountId = newValue || 'all';
+            save();
+            render();
+        }
+
+        function getAccountName(id) {
+            const acc = state.accounts.find(a => a.id === id);
+            return acc ? acc.name : (state.accounts[0] ? state.accounts[0].name : 'Compte');
+        }
+
+        function populateCategorySelect(selectEl, includeAll = false, filterGroup = null) {
+            if (!selectEl) return;
+            const prev = selectEl.value;
+            selectEl.innerHTML = '';
+            if (includeAll) {
+                selectEl.add(new Option('Toutes catégories', 'all'));
+            }
+            const groups = ['Dépenses', 'Revenus', 'Interne'];
+            for (const grp of groups) {
+                if (filterGroup && grp !== filterGroup && grp !== 'Interne') continue;
+                const items = CATEGORIES.filter(c => c.group === grp);
+                if (!items.length) continue;
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = grp;
+                for (const c of items) {
+                    optgroup.appendChild(new Option(c.label, c.id));
+                }
+                selectEl.appendChild(optgroup);
+            }
+            if (prev && [...selectEl.options].some(o => o.value === prev)) {
+                selectEl.value = prev;
+            }
+        }
+
+        // Résolution de la version effective d'une règle récurrente pour un cycle donné
+        function getEffectiveRecurringVersion(rule, periodId) {
+            if (!rule || !Array.isArray(rule.versions) || !rule.versions.length) return null;
+            const targetIdx = state.periods.findIndex(p => p.id === periodId);
+            if (targetIdx === -1) return rule.versions[rule.versions.length - 1];
+
+            let bestVersion = null;
+            let bestIdx = -1;
+
+            for (const v of rule.versions) {
+                const vIdx = state.periods.findIndex(p => p.id === v.fromPeriodId);
+                if (vIdx !== -1 && vIdx <= targetIdx && vIdx >= bestIdx) {
+                    bestIdx = vIdx;
+                    bestVersion = v;
+                }
+            }
+            return bestVersion;
+        }
+
+        /**
+         * Calcul complet d'une période :
+         * - openingBalance : solde initial des comptes + cumul net des cycles précédents
+         * - reconciledOpening : solde initial des comptes + cumul des opérations pointées des cycles précédents
+         * - reconciledCycleNet : mouvement pointé sur le cycle actif
+         * - reconciledTotal : reconciledOpening + reconciledCycleNet (inclut TOUJOURS le solde initial)
+         */
+        function computePeriodSummary(periodId, accountFilter) {
+            const pIdx = Math.max(0, state.periods.findIndex(p => p.id === periodId));
+            const targetAccounts = accountFilter === 'all'
+                ? state.accounts
+                : state.accounts.filter(a => a.id === accountFilter);
+
+            const baseInitial = targetAccounts.reduce((sum, a) => sum + (Number(a.initialBalance) || 0), 0);
+
+            let openingBalance = baseInitial;
+            let reconciledOpening = baseInitial;
+
+            for (let i = 0; i < pIdx; i++) {
+                const prevId = state.periods[i].id;
+                const prevTxs = state.transactions.filter(t =>
+                    t.periodId === prevId && (accountFilter === 'all' || t.accountId === accountFilter)
+                );
+                for (const tx of prevTxs) {
+                    const amt = Number(tx.amount) || 0;
+                    const signed = tx.type === 'income' ? amt : -amt;
+                    openingBalance += signed;
+                    if (tx.reconciled) {
+                        reconciledOpening += signed;
+                    }
+                }
+            }
+
+            const periodTxs = state.transactions.filter(t =>
+                t.periodId === periodId && (accountFilter === 'all' || t.accountId === accountFilter)
+            );
+
+            let income = 0;
+            let expense = 0;
+            let reconciledCycleNet = 0;
+            let reconciledCount = 0;
+
+            for (const tx of periodTxs) {
+                const amt = Number(tx.amount) || 0;
+                if (tx.type === 'income') {
+                    income += amt;
+                    if (tx.reconciled) {
+                        reconciledCycleNet += amt;
+                        reconciledCount++;
+                    }
+                } else {
+                    expense += amt;
+                    if (tx.reconciled) {
+                        reconciledCycleNet -= amt;
+                        reconciledCount++;
+                    }
+                }
+            }
+
+            const closingBalance = openingBalance + income - expense;
+            const reconciledTotal = reconciledOpening + reconciledCycleNet;
+
+            return {
+                openingBalance,
+                income,
+                expense,
+                closingBalance,
+                reconciledOpening,
+                reconciledCycleNet,
+                reconciledTotal,
+                reconciledCount,
+                totalCount: periodTxs.length,
+                periodTxs
+            };
+        }
+
+        function renderCategoryChart(periodTxs, accountFilter) {
+            const container = document.getElementById('categoryChartContainer');
+            const sub = document.getElementById('catChartSubtitle');
+            if (!container) return;
+
+            if (sub) {
+                sub.textContent = accountFilter === 'all' ? 'Tous les comptes' : getAccountName(accountFilter);
+            }
+
+            const expenseTxs = periodTxs.filter(t => t.type === 'expense' && t.category !== 'virement');
+            const totalExp = expenseTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+            if (totalExp <= 0) {
+                container.innerHTML = `<div style="padding:26px 12px; text-align:center; color:var(--muted); font-size:13px;">Aucune dépense catégorisée sur ce cycle.</div>`;
+                return;
+            }
+
+            const byCat = {};
+            for (const tx of expenseTxs) {
+                const cid = tx.category || 'autre_depense';
+                byCat[cid] = (byCat[cid] || 0) + (Number(tx.amount) || 0);
+            }
+
+            const sorted = Object.entries(byCat)
+                .map(([id, amount]) => ({
+                    id,
+                    amount,
+                    pct: (amount / totalExp) * 100,
+                    meta: getCategoryMeta(id)
+                }))
+                .sort((a, b) => b.amount - a.amount);
+
+            const radius = 56;
+            const circumference = 2 * Math.PI * radius;
+            let offset = 0;
+            const circles = sorted.map(item => {
+                const dash = (item.pct / 100) * circumference;
+                const circle = `<circle cx="76" cy="76" r="${radius}" fill="transparent" stroke="${item.meta.color}" stroke-width="20" stroke-dasharray="${dash} ${circumference}" stroke-dashoffset="-${offset}" />`;
+                offset += dash;
+                return circle;
+            }).join('');
+
+            const topItems = sorted.slice(0, 5).map(item => `
+                <div class="cat-bar-row" onclick="filterByCategoryFromChart('${item.id}')" title="Cliquer pour filtrer par ${escapeHTML(item.meta.label)}">
+                    <div class="cat-bar-meta">
+                        <span style="font-weight:700; color:var(--text);">
+                            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${item.meta.color}; margin-right:5px;"></span>
+                            ${escapeHTML(item.meta.label)}
+                        </span>
+                        <span style="color:var(--muted); font-weight:600;">${fmtEUR(item.amount)} (${item.pct.toFixed(0)}%)</span>
+                    </div>
+                    <div class="cat-bar-track">
+                        <div class="cat-bar-fill" style="width:${Math.max(4, item.pct)}%; background:${item.meta.color};"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="cat-chart-wrap">
+                    <div class="donut-box">
+                        <svg width="152" height="152" viewBox="0 0 152 152" style="transform: rotate(-90deg);">
+                            <circle cx="76" cy="76" r="${radius}" fill="transparent" stroke="#f1f5f9" stroke-width="20" />
+                            ${circles}
+                        </svg>
+                        <div class="donut-center">
+                            <span>Total</span>
+                            <strong>${fmtEUR(totalExp)}</strong>
+                        </div>
+                    </div>
+                    <div class="cat-bars">
+                        ${topItems}
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterByCategoryFromChart(catId) {
+            const catFilter = document.getElementById('categoryFilter');
+            if (!catFilter) return;
+            catFilter.value = catFilter.value === catId ? 'all' : catId;
+            render();
+        }
+
+        function render() {
+            state = normalizeAndRepairState(state);
+
+            const accSelect = document.getElementById('accountSelect');
+            if (accSelect) {
+                const desired = state.selectedAccountId || (state.accounts.some(a => a.id === 'a1') ? 'a1' : (state.accounts[0] ? state.accounts[0].id : 'all'));
+                accSelect.innerHTML = '';
+                accSelect.add(new Option('Tous les comptes', 'all'));
+                for (const a of state.accounts) {
+                    accSelect.add(new Option(a.name, a.id));
+                }
+                if ([...accSelect.options].some(o => o.value === desired)) {
+                    accSelect.value = desired;
+                } else {
+                    accSelect.value = 'all';
+                }
+                state.selectedAccountId = accSelect.value;
+            }
+
+            const catFilterEl = document.getElementById('categoryFilter');
+            if (catFilterEl && catFilterEl.options.length <= 1) {
+                populateCategorySelect(catFilterEl, true);
+            }
+
+            const accountFilter = getSelectedAccount();
+            const pIdx = Math.max(0, state.periods.findIndex(p => p.id === state.activePeriodId));
+            const period = state.periods[pIdx];
+            state.activePeriodId = period.id;
+
+            document.getElementById('periodTitle').textContent = period.name;
+            document.getElementById('periodMeta').textContent = `Début le ${period.startDate} • Période ${pIdx + 1} / ${state.periods.length}`;
+            document.getElementById('prevPeriodBtn').disabled = pIdx <= 0;
+            document.getElementById('nextPeriodBtn').disabled = pIdx >= state.periods.length - 1;
+
+            const s = computePeriodSummary(period.id, accountFilter);
+
+            document.getElementById('kpiOpening').textContent = fmtEUR(s.openingBalance);
+            document.getElementById('kpiOpeningHint').textContent = accountFilter === 'all'
+                ? 'Tous les comptes cumulés'
+                : `Compte : ${getAccountName(accountFilter)}`;
+            document.getElementById('kpiIncome').textContent = `+${fmtEUR(s.income)}`;
+            document.getElementById('kpiExpense').textContent = `-${fmtEUR(s.expense)}`;
+            document.getElementById('kpiClosing').textContent = fmtEUR(s.closingBalance);
+
+            // Mise à jour visuelle dynamique du Solde Final (carte héroïque + bandeau du cycle)
+            const isClosingNeg = s.closingBalance < 0;
+            const closingCard = document.getElementById('kpiClosingCard');
+            const closingBadge = document.getElementById('kpiClosingBadge');
+            const closingHint = document.getElementById('kpiClosingHint');
+            const closingBanner = document.getElementById('cycleClosingBanner');
+            const closingBannerVal = document.getElementById('cycleClosingBannerVal');
+
+            if (closingCard) {
+                closingCard.classList.toggle('negative-hero', isClosingNeg);
+            }
+            if (closingBadge) {
+                closingBadge.textContent = isClosingNeg ? '⚠ Déficit' : '✓ Excédent';
+            }
+            if (closingHint) {
+                const netCycle = s.income - s.expense;
+                const netSign = netCycle >= 0 ? '+' : '';
+                closingHint.textContent = `Variation cycle : ${netSign}${fmtEUR(netCycle)} • Reporté au suivant`;
+            }
+            if (closingBanner) {
+                closingBanner.classList.toggle('negative', isClosingNeg);
+            }
+            if (closingBannerVal) {
+                closingBannerVal.textContent = fmtEUR(s.closingBalance);
+            }
+
+            // Mise à jour complète du bloc Pointage Bancaire (inclut toujours le solde initial)
+            const reconBadge = document.getElementById('reconCountBadge');
+            if (reconBadge) {
+                reconBadge.textContent = `${s.reconciledCount} / ${s.totalCount} pointées`;
+            }
+            const reconTableBadge = document.getElementById('reconTableBadge');
+            if (reconTableBadge) {
+                reconTableBadge.textContent = `${s.reconciledCount} / ${s.totalCount} pointées`;
+            }
+
+            const reconOpeningEl = document.getElementById('reconOpening');
+            if (reconOpeningEl) reconOpeningEl.textContent = fmtEUR(s.reconciledOpening);
+
+            const reconCycleNetEl = document.getElementById('reconCycleNet');
+            if (reconCycleNetEl) {
+                reconCycleNetEl.textContent = `${s.reconciledCycleNet >= 0 ? '+' : ''}${fmtEUR(s.reconciledCycleNet)}`;
+                reconCycleNetEl.className = s.reconciledCycleNet >= 0 ? 'pos' : 'neg';
+            }
+
+            const reconTotalEl = document.getElementById('reconTotal');
+            if (reconTotalEl) reconTotalEl.textContent = fmtEUR(s.reconciledTotal);
+
+            const reconDiffEl = document.getElementById('reconUnreconciledDiff');
+            if (reconDiffEl) {
+                const diff = s.closingBalance - s.reconciledTotal;
+                reconDiffEl.textContent = `${diff >= 0 ? '+' : ''}${fmtEUR(diff)}`;
+            }
+
+            // Cartes comptes (synchronisées avec le filtre actif)
+            const accGrid = document.getElementById('accountsGrid');
+            if (accGrid) {
+                accGrid.innerHTML = '';
+                const visibleAccounts = accountFilter === 'all'
+                    ? state.accounts
+                    : state.accounts.filter(a => a.id === accountFilter);
+
+                for (const a of visibleAccounts) {
+                    const sumA = computePeriodSummary(period.id, a.id);
+                    const card = document.createElement('div');
+                    card.className = `acc-card ${accountFilter === a.id ? 'active' : ''}`;
+                    card.onclick = () => {
+                        onAccountFilterChange(accountFilter === a.id ? 'all' : a.id);
+                    };
+                    card.innerHTML = `
+                        <div class="acc-top">
+                            <strong>${escapeHTML(a.name)}</strong>
+                            <span class="pill">Init: ${fmtEUR(a.initialBalance)}</span>
+                        </div>
+                        <div class="acc-balances">
+                            <div><span>Début cycle</span><strong>${fmtEUR(sumA.openingBalance)}</strong></div>
+                            <div class="right"><span>Fin cycle</span><strong>${fmtEUR(sumA.closingBalance)}</strong></div>
+                        </div>
+                        <div style="margin-top:8px; padding-top:6px; border-top:1px dashed var(--border); display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                            <span style="color:var(--muted);">Solde pointé banque</span>
+                            <strong class="teal">${fmtEUR(sumA.reconciledTotal)}</strong>
+                        </div>
+                    `;
+                    accGrid.appendChild(card);
+                }
+
+                if (accountFilter !== 'all') {
+                    const resetChip = document.createElement('div');
+                    resetChip.style.cssText = 'grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-radius:10px; background:var(--surface-2); border:1px dashed var(--border); font-size:12px;';
+                    resetChip.innerHTML = `
+                        <span style="color:var(--muted);">Filtre actif : <strong>${escapeHTML(getAccountName(accountFilter))}</strong></span>
+                        <button type="button" class="btn-sm" onclick="onAccountFilterChange('all')">Afficher tous les comptes</button>
+                    `;
+                    accGrid.appendChild(resetChip);
+                }
+            }
+
+            // Graphique Donut catégories
+            renderCategoryChart(s.periodTxs, accountFilter);
+
+            // Filtrage et affichage du tableau des opérations
+            const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            const catF = document.getElementById('categoryFilter')?.value || 'all';
+            const typeF = document.getElementById('typeFilter')?.value || 'all';
+            const originF = document.getElementById('originFilter')?.value || 'all';
+            const reconF = document.getElementById('reconFilter')?.value || 'all';
+
+            const filtered = s.periodTxs
+                .filter(t => catF === 'all' || t.category === catF)
+                .filter(t => {
+                    if (typeF === 'all') return true;
+                    if (typeF === 'transfer') return Boolean(t.transferGroupId || t.category === 'virement');
+                    return t.type === typeF;
+                })
+                .filter(t => {
+                    if (originF === 'all') return true;
+                    if (originF === 'recurring') return Boolean(t.recurringId);
+                    return !t.recurringId;
+                })
+                .filter(t => reconF === 'all' || (reconF === 'yes' ? t.reconciled : !t.reconciled))
+                .filter(t => !q || t.label.toLowerCase().includes(q) || getCategoryMeta(t.category).label.toLowerCase().includes(q))
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            const summaryEl = document.getElementById('txSummary');
+            if (summaryEl) summaryEl.textContent = `${filtered.length} opération(s) affichée(s)`;
+
+            const tbody = document.getElementById('txTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="center" style="padding:24px; color:var(--muted);">Aucune opération ne correspond aux filtres sur ce cycle.</td></tr>`;
+                return;
+            }
+
+            for (const t of filtered) {
+                const isInc = t.type === 'income';
+                const catMeta = getCategoryMeta(t.category);
+                const isRec = Boolean(t.recurringId);
+                const isTransfer = Boolean(t.transferGroupId);
+
+                const tr = document.createElement('tr');
+                const rowClasses = [];
+                if (t.reconciled) rowClasses.push('reconciled-row');
+                if (isRec) rowClasses.push('recurring-row');
+                tr.className = rowClasses.join(' ');
+
+                tr.innerHTML = `
+                    <td class="center">
+                        <input type="checkbox" ${t.reconciled ? 'checked' : ''} onchange="toggleRecon('${t.id}', this.checked)" aria-label="Pointer ${escapeHTML(t.label)}">
+                    </td>
+                    <td style="white-space:nowrap;">${escapeHTML(t.date)}</td>
+                    <td>
+                        <strong>${escapeHTML(t.label)}</strong>
+                        ${isRec ? `<span class="recurring-tag" title="Opération issue d'une récurrence mensuelle">↻ Récurrente</span>` : ''}
+                        ${isTransfer ? `<span class="transfer-tag" title="Virement lié entre deux comptes">⇄ Virement</span>` : ''}
+                    </td>
+                    <td>
+                        <span class="cat-badge" style="background:${catMeta.bg}; color:${catMeta.color};">
+                            ${escapeHTML(catMeta.label)}
+                        </span>
+                    </td>
+                    <td>${escapeHTML(getAccountName(t.accountId))}</td>
+                    <td class="right ${isInc ? 'pos' : 'neg'}" style="font-weight:700; white-space:nowrap;">
+                        ${isInc ? '+' : '-'}${fmtEUR(t.amount)}
+                    </td>
+                    <td class="right" style="white-space:nowrap;">
+                        ${isRec ? `<button type="button" class="btn-sm btn-soft-indigo" onclick="editRecurringFromTx('${t.recurringId}')" title="Modifier la règle de récurrence à partir de ce cycle">↻ Règle</button>` : ''}
+                        <button type="button" class="btn-sm" onclick="openTxModal('${t.id}')">Modifier</button>
+                        <button type="button" class="btn-sm btn-danger" onclick="deleteTx('${t.id}')">Suppr.</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            }
+        }
+
+        // --- Pointage ---
+        function toggleRecon(id, checked) {
+            const tx = state.transactions.find(t => t.id === id);
+            if (!tx) return;
+            tx.reconciled = Boolean(checked);
+            save();
+            render();
+        }
+
+        function setAllReconciled(val) {
+            const accountFilter = getSelectedAccount();
+            for (const t of state.transactions) {
+                if (t.periodId === state.activePeriodId && (accountFilter === 'all' || t.accountId === accountFilter)) {
+                    t.reconciled = Boolean(val);
+                }
+            }
+            save();
+            render();
+            showToast(val ? 'Toutes les opérations du cycle sont pointées.' : 'Toutes les opérations ont été dépointées.');
+        }
+
+        // --- Navigation & Gestion des Cycles ---
+        function changePeriod(delta) {
+            const idx = state.periods.findIndex(p => p.id === state.activePeriodId);
+            const next = idx + delta;
+            if (next >= 0 && next < state.periods.length) {
+                state.activePeriodId = state.periods[next].id;
+                save();
+                render();
+            }
+        }
+
+        function openNewPeriodModal() {
+            const lastPeriod = state.periods[state.periods.length - 1];
+            let nextStart = todayISO();
+            let nextName = `Cycle ${state.periods.length + 1}`;
+
+            if (lastPeriod && lastPeriod.startDate) {
+                const parts = lastPeriod.startDate.split('-').map(Number);
+                if (parts.length === 3) {
+                    const nextMonth = parts[1] === 12 ? 1 : parts[1] + 1;
+                    const nextYear = parts[1] === 12 ? parts[0] + 1 : parts[0];
+                    const ym = `${nextYear}-${String(nextMonth).padStart(2, '0')}`;
+                    nextStart = `${ym}-01`;
+                    nextName = `Cycle ${ym}`;
+                }
+            }
+
+            document.getElementById('newPeriodName').value = nextName;
+            document.getElementById('newPeriodStart').value = nextStart;
+            document.getElementById('newPeriodAutoRecurring').checked = true;
+            document.getElementById('periodModal').classList.add('open');
+        }
+
+        function createNextPeriod(e) {
+            e.preventDefault();
+            const name = document.getElementById('newPeriodName').value.trim();
+            const startDate = document.getElementById('newPeriodStart').value;
+            const autoInject = document.getElementById('newPeriodAutoRecurring').checked;
+            if (!name || !startDate) return;
+
+            const id = `p-${Date.now()}`;
+            state.periods.push({ id, name, startDate });
+            state.activePeriodId = id;
+
+            let injectedCount = 0;
+            if (autoInject) {
+                injectedCount = injectRecurringIntoPeriod(id, false);
+            }
+
+            save();
+            closeModal('periodModal');
+            render();
+            showToast(injectedCount > 0
+                ? `Cycle créé avec ${injectedCount} opération(s) récurrente(s).`
+                : 'Nouveau cycle créé.', 'success');
+        }
+
+        function openEditPeriodModal() {
+            const period = state.periods.find(p => p.id === state.activePeriodId);
+            if (!period) return;
+            document.getElementById('editPeriodName').value = period.name;
+            document.getElementById('editPeriodStart').value = period.startDate;
+            document.getElementById('deletePeriodBtn').disabled = state.periods.length <= 1;
+            document.getElementById('editPeriodModal').classList.add('open');
+        }
+
+        function savePeriodEdit(e) {
+            e.preventDefault();
+            const period = state.periods.find(p => p.id === state.activePeriodId);
+            if (!period) return;
+            const name = document.getElementById('editPeriodName').value.trim();
+            const startDate = document.getElementById('editPeriodStart').value;
+            if (!name || !startDate) return;
+            period.name = name;
+            period.startDate = startDate;
+            save();
+            closeModal('editPeriodModal');
+            render();
+            showToast('Cycle mis à jour.', 'success');
+        }
+
+        function deletePeriod() {
+            if (state.periods.length <= 1) {
+                showToast('Impossible de supprimer l’unique cycle restant.', 'error');
+                return;
+            }
+            const idx = state.periods.findIndex(p => p.id === state.activePeriodId);
+            if (idx === -1) return;
+            const target = state.periods[idx];
+            const txCount = state.transactions.filter(t => t.periodId === target.id).length;
+
+            openConfirmModal({
+                title: 'Supprimer ce cycle ?',
+                message: `Voulez-vous vraiment supprimer "${target.name}" ainsi que ses ${txCount} opération(s) ? Les soldes des cycles suivants seront recalculés automatiquement.`,
+                confirmLabel: 'Supprimer le cycle',
+                onConfirm: () => {
+                    state.transactions = state.transactions.filter(t => t.periodId !== target.id);
+                    state.periods.splice(idx, 1);
+                    const newIdx = Math.max(0, idx - 1);
+                    state.activePeriodId = state.periods[newIdx].id;
+                    save();
+                    closeModal('editPeriodModal');
+                    render();
+                    showToast('Cycle supprimé.');
+                }
+            });
+        }
+
+        // --- Opérations Standard & Édition ---
+        function autoSelectCategoryByType() {
+            const type = document.getElementById('txType').value;
+            const catSel = document.getElementById('txCategory');
+            if (!catSel) return;
+            catSel.value = type === 'income' ? 'salaire' : 'alimentation';
+        }
+
+        function openTxModal(id = null) {
+            const accSel = document.getElementById('txAccount');
+            accSel.innerHTML = '';
+            for (const a of state.accounts) {
+                accSel.add(new Option(a.name, a.id));
+            }
+
+            const catSel = document.getElementById('txCategory');
+            populateCategorySelect(catSel, false);
+
+            const recNotice = document.getElementById('txRecurringNotice');
+            const editRuleBtn = document.getElementById('txEditRuleBtn');
+
+            if (id) {
+                const tx = state.transactions.find(t => t.id === id);
+                if (!tx) return;
+                document.getElementById('txModalTitle').textContent = 'Modifier l’opération';
+                document.getElementById('txId').value = tx.id;
+                document.getElementById('txType').value = tx.type;
+                document.getElementById('txAmount').value = tx.amount;
+                document.getElementById('txDate').value = tx.date;
+                document.getElementById('txAccount').value = tx.accountId;
+                catSel.value = tx.category || (tx.type === 'income' ? 'autre_revenu' : 'autre_depense');
+                document.getElementById('txLabel').value = tx.label;
+                document.getElementById('txReconciled').checked = Boolean(tx.reconciled);
+
+                if (tx.recurringId && recNotice && editRuleBtn) {
+                    recNotice.style.display = 'block';
+                    editRuleBtn.onclick = () => {
+                        closeModal('txModal');
+                        editRecurringFromTx(tx.recurringId);
+                    };
+                } else if (recNotice) {
+                    recNotice.style.display = 'none';
+                }
+            } else {
+                document.getElementById('txModalTitle').textContent = 'Nouvelle opération';
+                document.getElementById('txId').value = '';
+                document.getElementById('txType').value = 'expense';
+                document.getElementById('txAmount').value = '';
+                document.getElementById('txDate').value = todayISO();
+                const filterAcc = getSelectedAccount();
+                if (filterAcc !== 'all') accSel.value = filterAcc;
+                catSel.value = 'alimentation';
+                document.getElementById('txLabel').value = '';
+                document.getElementById('txReconciled').checked = false;
+                if (recNotice) recNotice.style.display = 'none';
+            }
+            document.getElementById('txModal').classList.add('open');
+        }
+
+        function saveTx(e) {
+            e.preventDefault();
+            const id = document.getElementById('txId').value;
+            const type = document.getElementById('txType').value;
+            const amount = parseFloat(document.getElementById('txAmount').value);
+            const date = document.getElementById('txDate').value;
+            const accountId = document.getElementById('txAccount').value;
+            const category = document.getElementById('txCategory').value;
+            const label = document.getElementById('txLabel').value.trim();
+            const reconciled = document.getElementById('txReconciled').checked;
+
+            if (!label || isNaN(amount) || amount <= 0) return;
+
+            if (id) {
+                const idx = state.transactions.findIndex(t => t.id === id);
+                if (idx !== -1) {
+                    const updated = {
+                        ...state.transactions[idx],
+                        type,
+                        amount,
+                        date,
+                        accountId,
+                        category,
+                        label,
+                        reconciled
+                    };
+                    delete updated.recurringId;
+                    state.transactions[idx] = updated;
+                }
+                showToast('Opération mise à jour.', 'success');
+            } else {
+                state.transactions.push({
+                    id: `t-${Date.now()}`,
+                    periodId: state.activePeriodId,
+                    type,
+                    amount,
+                    date,
+                    accountId,
+                    category,
+                    label,
+                    reconciled
+                });
+                showToast('Opération ajoutée.', 'success');
+            }
+
+            save();
+            closeModal('txModal');
+            render();
+        }
+
+        function deleteTx(id) {
+            const tx = state.transactions.find(t => t.id === id);
+            if (!tx) return;
+
+            if (tx.transferGroupId) {
+                openConfirmModal({
+                    title: 'Supprimer ce virement lié ?',
+                    message: `Le virement "${tx.label}" (${fmtEUR(tx.amount)}) sera supprimé simultanément sur les deux comptes concernés.`,
+                    confirmLabel: 'Supprimer les deux mouvements',
+                    onConfirm: () => {
+                        state.transactions = state.transactions.filter(t => t.transferGroupId !== tx.transferGroupId);
+                        save();
+                        render();
+                        showToast('Virement lié supprimé des deux comptes.');
+                    }
+                });
+            } else {
+                const signed = `${tx.type === 'income' ? '+' : '-'}${fmtEUR(tx.amount)}`;
+                openConfirmModal({
+                    title: 'Supprimer cette opération ?',
+                    message: `Voulez-vous vraiment supprimer "${tx.label}" (${signed}) du ${tx.date} ?`,
+                    confirmLabel: 'Supprimer l’opération',
+                    onConfirm: () => {
+                        state.transactions = state.transactions.filter(t => t.id !== id);
+                        save();
+                        render();
+                        showToast('Opération supprimée.');
+                    }
+                });
+            }
+        }
+
+        // --- Virements internes ---
+        function openTransferModal() {
+            if (state.accounts.length < 2) {
+                showToast('Créez au moins deux comptes pour effectuer un virement.', 'error');
+                return;
+            }
+            const fromSel = document.getElementById('trFrom');
+            const toSel = document.getElementById('trTo');
+            fromSel.innerHTML = '';
+            toSel.innerHTML = '';
+            for (const a of state.accounts) {
+                fromSel.add(new Option(a.name, a.id));
+                toSel.add(new Option(a.name, a.id));
+            }
+            const activeAcc = getSelectedAccount();
+            if (activeAcc !== 'all') fromSel.value = activeAcc;
+            const otherAcc = state.accounts.find(a => a.id !== fromSel.value);
+            if (otherAcc) toSel.value = otherAcc.id;
+
+            document.getElementById('trAmount').value = '';
+            document.getElementById('trDate').value = todayISO();
+            document.getElementById('trReconciled').checked = false;
+            document.getElementById('transferModal').classList.add('open');
+        }
+
+        function saveTransfer(e) {
+            e.preventDefault();
+            const fromId = document.getElementById('trFrom').value;
+            const toId = document.getElementById('trTo').value;
+            const amount = parseFloat(document.getElementById('trAmount').value);
+            const date = document.getElementById('trDate').value;
+            const label = document.getElementById('trLabel').value.trim();
+            const reconciled = document.getElementById('trReconciled').checked;
+
+            if (fromId === toId) {
+                showToast('Veuillez choisir deux comptes différents.', 'error');
+                return;
+            }
+            if (!label || isNaN(amount) || amount <= 0) return;
+
+            const groupId = `tr-${Date.now()}`;
+            state.transactions.push(
+                {
+                    id: `${groupId}-out`,
+                    transferGroupId: groupId,
+                    periodId: state.activePeriodId,
+                    type: 'expense',
+                    category: 'virement',
+                    label: `${label} (→ ${getAccountName(toId)})`,
+                    amount,
+                    date,
+                    accountId: fromId,
+                    reconciled
+                },
+                {
+                    id: `${groupId}-in`,
+                    transferGroupId: groupId,
+                    periodId: state.activePeriodId,
+                    type: 'income',
+                    category: 'virement',
+                    label: `${label} (← ${getAccountName(fromId)})`,
+                    amount,
+                    date,
+                    accountId: toId,
+                    reconciled
+                }
+            );
+
+            save();
+            closeModal('transferModal');
+            render();
+            showToast('Virement enregistré sur les deux comptes.', 'success');
+        }
+
+        // --- Opérations Récurrentes avec versioning par cycle ---
+        function autoSelectRecurringCategory() {
+            const type = document.getElementById('recType').value;
+            const catSel = document.getElementById('recCategory');
+            if (!catSel) return;
+            catSel.value = type === 'income' ? 'salaire' : 'logement';
+        }
+
+        function resetRecurringForm() {
+            document.getElementById('recEditId').value = '';
+            document.getElementById('recFormTitle').textContent = '+ Nouveau modèle récurrent';
+            document.getElementById('recSubmitBtn').textContent = '+ Ajouter modèle';
+            document.getElementById('recCancelEditBtn').style.display = 'none';
+            document.getElementById('recType').value = 'expense';
+            document.getElementById('recAmount').value = '';
+            document.getElementById('recLabel').value = '';
+            document.getElementById('recDay').value = '1';
+            const filterAcc = getSelectedAccount();
+            if (filterAcc !== 'all') document.getElementById('recAccount').value = filterAcc;
+            autoSelectRecurringCategory();
+        }
+
+        function openRecurringModal(editRuleId = null) {
+            const activePeriod = state.periods.find(p => p.id === state.activePeriodId);
+            const cycleNameEl = document.getElementById('recModalCycleName');
+            if (cycleNameEl && activePeriod) cycleNameEl.textContent = activePeriod.name;
+
+            const accSel = document.getElementById('recAccount');
+            accSel.innerHTML = '';
+            for (const a of state.accounts) {
+                accSel.add(new Option(a.name, a.id));
+            }
+
+            const catSel = document.getElementById('recCategory');
+            populateCategorySelect(catSel, false);
+
+            const list = document.getElementById('recurringList');
+            list.innerHTML = '';
+
+            if (!state.recurring.length) {
+                list.innerHTML = `<div class="cycle-sub" style="padding:10px; text-align:center;">Aucune règle récurrente configurée.</div>`;
+            } else {
+                for (const rule of state.recurring) {
+                    const eff = getEffectiveRecurringVersion(rule, state.activePeriodId);
+                    const display = eff || rule.versions[0];
+                    const catMeta = getCategoryMeta(display.category);
+                    const isInc = display.type === 'income';
+                    const fromPeriod = state.periods.find(p => p.id === display.fromPeriodId);
+
+                    const row = document.createElement('div');
+                    row.className = 'list-item-row';
+                    row.innerHTML = `
+                        <div style="flex:1; min-width:0;">
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <strong>${escapeHTML(display.label)}</strong>
+                                <span class="cat-badge" style="background:${catMeta.bg}; color:${catMeta.color};">${escapeHTML(catMeta.label)}</span>
+                                ${rule.versions.length > 1 ? `<span class="version-badge" title="Modifiée à partir de ${escapeHTML(fromPeriod ? fromPeriod.name : '')}">Palier dès ${escapeHTML(fromPeriod ? fromPeriod.name : '')}</span>` : ''}
+                            </div>
+                            <div class="cycle-sub" style="margin-top:3px;">
+                                ${escapeHTML(getAccountName(display.accountId))} • Le ${display.day} du mois • 
+                                <strong class="${isInc ? 'pos' : 'neg'}">${isInc ? '+' : '-'}${fmtEUR(display.amount)}</strong>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-shrink:0;">
+                            <button type="button" class="btn-sm btn-soft-indigo" onclick="startEditRecurring('${rule.id}')">Modifier dès ce cycle</button>
+                            <button type="button" class="btn-sm btn-danger" onclick="deleteRecurring('${rule.id}')">Suppr.</button>
+                        </div>
+                    `;
+                    list.appendChild(row);
+                }
+            }
+
+            resetRecurringForm();
+            if (editRuleId) {
+                startEditRecurring(editRuleId);
+            }
+            document.getElementById('recurringModal').classList.add('open');
+        }
+
+        function editRecurringFromTx(ruleId) {
+            openRecurringModal(ruleId);
+        }
+
+        function startEditRecurring(ruleId) {
+            const rule = state.recurring.find(r => r.id === ruleId);
+            if (!rule) return;
+            const eff = getEffectiveRecurringVersion(rule, state.activePeriodId) || rule.versions[rule.versions.length - 1];
+            const activePeriod = state.periods.find(p => p.id === state.activePeriodId);
+
+            document.getElementById('recEditId').value = rule.id;
+            document.getElementById('recFormTitle').textContent = `✎ Modifier "${eff.label}" dès ${activePeriod ? activePeriod.name : 'ce cycle'}`;
+            document.getElementById('recSubmitBtn').textContent = 'Appliquer dès ce cycle';
+            document.getElementById('recCancelEditBtn').style.display = 'inline-flex';
+
+            document.getElementById('recType').value = eff.type;
+            document.getElementById('recAmount').value = eff.amount;
+            document.getElementById('recAccount').value = eff.accountId;
+            document.getElementById('recCategory').value = eff.category;
+            document.getElementById('recLabel').value = eff.label;
+            document.getElementById('recDay').value = eff.day;
+        }
+
+        function saveRecurringRule(e) {
+            e.preventDefault();
+            const editId = document.getElementById('recEditId').value;
+            const type = document.getElementById('recType').value;
+            const amount = parseFloat(document.getElementById('recAmount').value);
+            const accountId = document.getElementById('recAccount').value;
+            const category = document.getElementById('recCategory').value;
+            const label = document.getElementById('recLabel').value.trim();
+            const day = Math.min(28, Math.max(1, parseInt(document.getElementById('recDay').value, 10) || 1));
+
+            if (!label || isNaN(amount) || amount <= 0) return;
+
+            const activePeriodId = state.activePeriodId;
+            const activeIdx = state.periods.findIndex(p => p.id === activePeriodId);
+
+            if (editId) {
+                const rule = state.recurring.find(r => r.id === editId);
+                if (!rule) return;
+
+                const existingVersionIdx = rule.versions.findIndex(v => v.fromPeriodId === activePeriodId);
+                const newVersion = { fromPeriodId: activePeriodId, type, amount, accountId, category, label, day };
+                if (existingVersionIdx !== -1) {
+                    rule.versions[existingVersionIdx] = newVersion;
+                } else {
+                    rule.versions.push(newVersion);
+                }
+
+                for (let i = activeIdx; i < state.periods.length; i++) {
+                    const p = state.periods[i];
+                    const effForP = getEffectiveRecurringVersion(rule, p.id);
+                    if (!effForP) continue;
+                    const ym = (p.startDate || todayISO()).slice(0, 7);
+                    const dateStr = `${ym}-${String(effForP.day).padStart(2, '0')}`;
+
+                    const existingTx = state.transactions.find(t => t.periodId === p.id && t.recurringId === rule.id);
+                    if (existingTx) {
+                        if (!existingTx.reconciled) {
+                            existingTx.type = effForP.type;
+                            existingTx.amount = effForP.amount;
+                            existingTx.accountId = effForP.accountId;
+                            existingTx.category = effForP.category;
+                            existingTx.label = effForP.label;
+                            existingTx.date = dateStr;
+                        }
+                    } else if (i === activeIdx) {
+                        state.transactions.push({
+                            id: `t-rec-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                            periodId: p.id,
+                            recurringId: rule.id,
+                            type: effForP.type,
+                            category: effForP.category,
+                            label: effForP.label,
+                            amount: effForP.amount,
+                            date: dateStr,
+                            accountId: effForP.accountId,
+                            reconciled: false
+                        });
+                    }
+                }
+
+                save();
+                openRecurringModal();
+                render();
+                showToast('Récurrence mise à jour pour ce cycle et les suivants.', 'success');
+            } else {
+                const newRule = {
+                    id: `r-${Date.now()}`,
+                    versions: [{ fromPeriodId: activePeriodId, type, amount, accountId, category, label, day }]
+                };
+                state.recurring.push(newRule);
+
+                for (let i = activeIdx; i < state.periods.length; i++) {
+                    const p = state.periods[i];
+                    const ym = (p.startDate || todayISO()).slice(0, 7);
+                    const dateStr = `${ym}-${String(day).padStart(2, '0')}`;
+                    state.transactions.push({
+                        id: `t-rec-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+                        periodId: p.id,
+                        recurringId: newRule.id,
+                        type,
+                        category,
+                        label,
+                        amount,
+                        date: dateStr,
+                        accountId,
+                        reconciled: false
+                    });
+                }
+
+                save();
+                openRecurringModal();
+                render();
+                showToast('Modèle récurrent ajouté et injecté.', 'success');
+            }
+        }
+
+        function deleteRecurring(id) {
+            const rule = state.recurring.find(r => r.id === id);
+            if (!rule) return;
+            const eff = getEffectiveRecurringVersion(rule, state.activePeriodId) || rule.versions[0];
+            const activeIdx = state.periods.findIndex(p => p.id === state.activePeriodId);
+
+            openConfirmModal({
+                title: 'Supprimer cette règle récurrente ?',
+                message: `La règle "${eff.label}" (${fmtEUR(eff.amount)}) sera supprimée et ses occurrences non pointées à compter du cycle actif seront retirées.`,
+                confirmLabel: 'Supprimer la récurrence',
+                onConfirm: () => {
+                    state.recurring = state.recurring.filter(r => r.id !== id);
+                    state.transactions = state.transactions.filter(t => {
+                        if (t.recurringId !== id) return true;
+                        const pIdx = state.periods.findIndex(p => p.id === t.periodId);
+                        if (pIdx >= activeIdx && !t.reconciled) return false;
+                        delete t.recurringId;
+                        return true;
+                    });
+                    save();
+                    openRecurringModal();
+                    render();
+                    showToast('Règle récurrente supprimée.');
+                }
+            });
+        }
+
+        function injectRecurringIntoPeriod(periodId, notify = true) {
+            const period = state.periods.find(p => p.id === periodId);
+            if (!period) return 0;
+            const ym = (period.startDate || todayISO()).slice(0, 7);
+            let count = 0;
+
+            for (const rule of state.recurring) {
+                const eff = getEffectiveRecurringVersion(rule, periodId);
+                if (!eff) continue;
+                const alreadyExists = state.transactions.some(t => t.periodId === periodId && t.recurringId === rule.id);
+                if (alreadyExists) continue;
+
+                const dayStr = String(eff.day || 1).padStart(2, '0');
+                state.transactions.push({
+                    id: `t-rec-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                    periodId,
+                    recurringId: rule.id,
+                    type: eff.type,
+                    category: eff.category,
+                    label: eff.label,
+                    amount: Number(eff.amount) || 0,
+                    date: `${ym}-${dayStr}`,
+                    accountId: eff.accountId,
+                    reconciled: false
+                });
+                count++;
+            }
+
+            if (notify) {
+                save();
+                render();
+                if (count > 0) {
+                    showToast(`${count} opération(s) récurrente(s) injectée(s) dans ce cycle.`, 'success');
+                } else {
+                    showToast('Toutes les opérations récurrentes sont déjà présentes sur ce cycle.');
+                }
+            }
+            return count;
+        }
+
+        function injectRecurringToActivePeriod() {
+            injectRecurringIntoPeriod(state.activePeriodId, true);
+        }
+
+        // --- Comptes & Soldes initiaux ---
+        function openAccountModal() {
+            state = normalizeAndRepairState(state);
+            const list = document.getElementById('accountEditList');
+            list.innerHTML = '';
+            for (const a of state.accounts) {
+                const row = document.createElement('div');
+                row.className = 'list-item-row';
+                row.innerHTML = `
+                    <strong style="flex:1;">${escapeHTML(a.name)}</strong>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <input type="number" step="0.01" value="${a.initialBalance}" style="width:120px;" onchange="updateAccountInitial('${a.id}', this.value)" aria-label="Solde initial ${escapeHTML(a.name)}">
+                        ${state.accounts.length > 1 ? `<button type="button" class="btn-sm btn-danger" onclick="deleteAccount('${a.id}')" title="Supprimer ce compte">Suppr.</button>` : ''}
+                    </div>
+                `;
+                list.appendChild(row);
+            }
+            document.getElementById('accountModal').classList.add('open');
+        }
+
+        function updateAccountInitial(id, val) {
+            const acc = state.accounts.find(a => a.id === id);
+            if (!acc) return;
+            acc.initialBalance = parseFloat(val) || 0;
+            save();
+            render();
+        }
+
+        function addAccount(e) {
+            e.preventDefault();
+            const name = document.getElementById('newAccName').value.trim();
+            const initialBalance = parseFloat(document.getElementById('newAccInit').value) || 0;
+            if (!name) return;
+            state.accounts.push({ id: `a-${Date.now()}`, name, initialBalance });
+            document.getElementById('newAccName').value = '';
+            document.getElementById('newAccInit').value = '0';
+            save();
+            openAccountModal();
+            render();
+            showToast(`Compte "${name}" ajouté.`, 'success');
+        }
+
+        function deleteAccount(id) {
+            if (state.accounts.length <= 1) {
+                showToast('Vous devez conserver au moins un compte.', 'error');
+                return;
+            }
+            const acc = state.accounts.find(a => a.id === id);
+            if (!acc) return;
+            const txCount = state.transactions.filter(t => t.accountId === id).length;
+
+            openConfirmModal({
+                title: 'Supprimer ce compte ?',
+                message: `Voulez-vous vraiment supprimer le compte "${acc.name}" ainsi que ses ${txCount} opération(s) associée(s) ?`,
+                confirmLabel: 'Supprimer le compte',
+                onConfirm: () => {
+                    state.accounts = state.accounts.filter(a => a.id !== id);
+                    state.transactions = state.transactions.filter(t => t.accountId !== id);
+                    if (state.selectedAccountId === id) {
+                        state.selectedAccountId = state.accounts[0].id;
+                    }
+                    save();
+                    openAccountModal();
+                    render();
+                    showToast(`Compte "${acc.name}" supprimé.`);
+                }
+            });
+        }
+
+        // --- Sauvegarde, Export CSV/JSON & Réinitialisation ---
+        function openBackupModal() {
+            document.getElementById('backupModal').classList.add('open');
+        }
+
+        function exportFullJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `monbudget-sauvegarde-${todayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Sauvegarde JSON téléchargée.', 'success');
+        }
+
+        function importFullJSON(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result));
+                    if (!parsed.periods || !parsed.accounts || !parsed.transactions) {
+                        throw new Error('Format invalide');
+                    }
+                    openConfirmModal({
+                        title: 'Restaurer cette sauvegarde ?',
+                        message: `Les données actuelles seront remplacées par le fichier "${file.name}".`,
+                        confirmLabel: 'Restaurer les données',
+                        onConfirm: () => {
+                            state = normalizeAndRepairState(parsed);
+                            save();
+                            closeModal('backupModal');
+                            render();
+                            showToast('Sauvegarde restaurée avec succès.', 'success');
+                        }
+                    });
+                } catch {
+                    showToast('Fichier JSON invalide ou corrompu.', 'error');
+                }
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function exportCycleCSV() {
+            const period = state.periods.find(p => p.id === state.activePeriodId);
+            const accountFilter = getSelectedAccount();
+            const s = computePeriodSummary(period.id, accountFilter);
+
+            const rows = [
+                ['Cycle', 'Date', 'Libellé', 'Catégorie', 'Compte', 'Type', 'Origine', 'Montant (€)', 'Pointé']
+            ];
+
+            for (const t of s.periodTxs) {
+                const signed = t.type === 'income' ? Number(t.amount) : -Number(t.amount);
+                rows.push([
+                    `"${period.name.replace(/"/g, '""')}"`,
+                    t.date,
+                    `"${t.label.replace(/"/g, '""')}"`,
+                    `"${getCategoryMeta(t.category).label.replace(/"/g, '""')}"`,
+                    `"${getAccountName(t.accountId).replace(/"/g, '""')}"`,
+                    t.type === 'income' ? 'Revenu' : 'Dépense',
+                    t.recurringId ? 'Récurrente' : 'Standard',
+                    signed.toFixed(2).replace('.', ','),
+                    t.reconciled ? 'Oui' : 'Non'
+                ]);
+            }
+
+            const csvContent = '\uFEFF' + rows.map(r => r.join(';')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `operations-${period.name.toLowerCase().replace(/\s+/g, '-')}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Export CSV généré.', 'success');
+        }
+
+        function resetDemoData() {
+            openConfirmModal({
+                title: 'Réinitialiser les données ?',
+                message: 'Toutes vos données actuelles (comptes, cycles, opérations et récurrences) seront remplacées par les données de démonstration.',
+                confirmLabel: 'Réinitialiser',
+                onConfirm: () => {
+                    state = defaultData();
+                    save();
+                    closeModal('backupModal');
+                    render();
+                    showToast('Données de démonstration restaurées.');
+                }
+            });
+        }
+
+        // Initialisation au chargement
+        initializeSupabase();
+    </script>
+</body>
+</html>
